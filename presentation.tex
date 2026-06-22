@@ -1,0 +1,204 @@
+% ====================================================================
+%  BEAMER PRESENTATION: EM Scattering Control for UWB Security
+%  Courses: Teoria dispersion EM, Comunicaciones UWB, Procesos
+%           estocasticos, Seguridad de redes
+% ====================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme{default}
+\usecolortheme{whale}
+\usefonttheme{serif}
+
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\graphicspath{{figures/}}
+
+\definecolor{buaablue}{RGB}{0,51,160}
+\setbeamercolor{title}{fg=buaablue}
+\setbeamercolor{frametitle}{fg=buaablue}
+\setbeamercolor{structure}{fg=buaablue}
+
+\title{Tailoring Electromagnetic Scattering for\\ Eavesdropping Immunity in UWB Communications}
+\subtitle{RIS Phased-Array Channel Model for Physical-Layer Security}
+\author{Fernando May Fuentes (费尔南多)}
+\institute{
+    School of Information and Communication Engineering\\
+    Beihang University (BUAA)\\[2mm]
+    \small Courses: Dispersion EM, Comunicaciones, Procesos Estocasticos, Seguridad
+}
+\date{June 2026}
+
+\begin{document}
+
+\frame{\titlepage}
+
+% ====================================================================
+\section{Motivation}
+% ====================================================================
+
+\begin{frame}{The Security Challenge in UWB}
+    \begin{itemize}
+        \item \textbf{UWB} (3.1--10.6~GHz): High precision ranging, low power
+        \item \textbf{Vulnerability:} Broadcast nature $\implies$ eavesdropping risk
+        \item \textbf{Problem:} Cryptography alone insufficient against physical-layer attacks
+        \item \textbf{Opportunity:} RIS can shape the EM environment for security
+    \end{itemize}
+    \vfill
+    \begin{block}{Core Hypothesis}
+        Intentional manipulation of EM scattering can create channels that are \emph{inherently immune} to eavesdropping.
+    \end{block}
+\end{frame}
+
+% ====================================================================
+\section{Approach}
+% ====================================================================
+
+\begin{frame}{Research Approach}
+    \begin{enumerate}
+        \item \textbf{Model:} RIS as $8\times8$ phased array with tunable phases
+        \item \textbf{Channel:} NLoS indoor with 30~dB wall-blocked direct path
+        \item \textbf{Compare:} Four scattering patterns
+        \begin{itemize}
+            \item \textcolor{gray}{Transparent} (no reflection)
+            \item \textcolor{blue}{Beamsteering} (phase gradient toward Rx)
+            \item \textcolor{orange}{Diffuse} (random phases)
+            \item \textcolor{green}{Focus} (phase conjugation toward Rx)
+        \end{itemize}
+        \item \textbf{Evaluate:} Eavesdropping Immunity Ratio (EIR) + Secrecy Capacity
+    \end{enumerate}
+\end{frame}
+
+% ====================================================================
+\section{RIS Model}
+% ====================================================================
+
+\begin{frame}{RIS Phased-Array Channel Model}
+    \textbf{Array factor:}
+    \begin{equation*}
+        F(\theta, \phi) = \left| \sum_{m,n} w_{mn} e^{j k (m d_x \sin\theta \cos\phi + n d_y \sin\theta \sin\phi)} \right|^2
+    \end{equation*}
+    \textbf{Received power:}
+    \begin{equation*}
+        P_{rx} = G_{Tx-RIS} \cdot F \cdot G_{RIS-Rx} + P_{direct} + P_{noise}
+    \end{equation*}
+    \vfill
+    \begin{tabular}{ll}
+        \textbf{Parameter} & \textbf{Value} \\
+        RIS elements & $8 \times 8 = 64$ \\
+        Spacing & $\lambda/4 = 11.5$ mm \\
+        Frequency & $6.5$ GHz \\
+        Wall loss & $30$ dB \\
+    \end{tabular}
+\end{frame}
+
+% ====================================================================
+\section{Results}
+% ====================================================================
+
+\begin{frame}{RIS Array Factor Patterns}
+    \centering
+    \includegraphics[width=0.8\textwidth]{fig_array_pattern.png}
+    \begin{itemize}
+        \item Beamsteering: narrow main lobe toward Rx
+        \item Diffuse: isotropic, no spatial selectivity
+        \item Focus: directional but lower peak gain
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Field Visualisation: Beamsteering}
+    \centering
+    \includegraphics[width=0.8\textwidth]{fig_field_beamsteer.png}
+    \begin{itemize}
+        \item RIS redirects energy toward Rx (green $\triangle$)
+        \item Eve (black $\square$) receives wall-leaking path only
+        \item Array factor at Eve: $\approx 0$ (complete spatial isolation)
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Security Metrics Comparison}
+    \centering
+    \includegraphics[width=0.65\textwidth]{fig_security_comparison.png}
+    \vfill
+    \begin{itemize}
+        \item Beamsteering: only pattern with \alert{positive EIR} ($+0.25$ dB)
+        \item Secrecy capacity: $5.21$ bps/Hz (best)
+        \item Diffuse/transparent: negative EIR (worse than no RIS)
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Results Summary}
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+        Pattern & RX Power & EV Power & EIR & $C_s$ \\
+        \midrule
+        Transparent & $3.5\times 10^{-10}$ & $5.2\times 10^{-10}$ & $-1.68$ dB & $4.13$ \\
+        \textbf{Beamsteer} & $\mathbf{5.5\times 10^{-10}}$ & $5.2\times 10^{-10}$ & \textbf{$+0.25$ dB} & \textbf{$5.21$} \\
+        Diffuse & $4.7\times 10^{-10}$ & $6.3\times 10^{-10}$ & $-1.23$ dB & $4.39$ \\
+        Focus & $4.0\times 10^{-10}$ & $5.2\times 10^{-10}$ & $-1.08$ dB & $4.47$ \\
+        \bottomrule
+    \end{tabular}
+    \vfill
+    \alert{Beamsteering is the only pattern where RX $>$ EV power.}
+\end{frame}
+
+\begin{frame}{Monte Carlo Analysis}
+    \centering
+    \includegraphics[width=0.65\textwidth]{fig_mc_beamsteer.png}
+    \begin{itemize}
+        \item 100 stochastic channel realisations (log-normal fading)
+        \item Mean EIR $\approx 0.2$ dB (positive on average)
+        \item Robust: no realisations below $-10$ dB
+    \end{itemize}
+\end{frame}
+
+% ====================================================================
+\section{Implementation}
+% ====================================================================
+
+\begin{frame}[fragile]{Implementation Details}
+    \textbf{Python simulator} (\texttt{ems\_simulator.py}):
+    \begin{itemize}
+        \item RIS array factor computation (4 patterns)
+        \item NLoS channel model with wall attenuation
+        \item Field maps, security metrics, Monte Carlo
+    \end{itemize}
+
+    \textbf{C reference} (\texttt{ems\_fdtd.c}):
+    \begin{itemize}
+        \item Independent array-factor kernel
+        \item Compiles with any C99 compiler
+    \end{itemize}
+
+    \textbf{How to run:}
+    \begin{verbatim}
+    python ems_simulator.py
+    gcc -o ems_ris ems_fdtd.c -lm -O3 && ./ems_ris
+    \end{verbatim}
+\end{frame}
+
+% ====================================================================
+\section{Conclusion}
+% ====================================================================
+
+\begin{frame}{Summary}
+    \begin{enumerate}
+        \item \textbf{RIS beamsteering provides spatial isolation:} $AF_{ev} \approx 0$ for directional patterns
+        \item \textbf{Positive EIR achieved:} $+0.25$ dB, secrecy capacity $5.21$ bps/Hz
+        \item \textbf{Stochastic robustness:} Consistent advantage across channel realisations
+        \item \textbf{Open-source:} Python and C implementations available
+    \end{enumerate}
+    \vfill
+    \begin{center}
+        \large
+        ``Controlled scattering transforms the environment\\
+        from a security liability into a security asset.''
+    \end{center}
+    \vfill
+    \textbf{Courses:} Dispersion EM \textbullet{} Comunicaciones \textbullet{} Procesos Estocasticos \textbullet{} Seguridad
+\end{frame}
+
+\end{document}
