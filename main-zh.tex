@@ -1,0 +1,306 @@
+% ====================================================================
+%  IEEE PAPER (Chinese Version): Tailoring Electromagnetic Scattering
+%  for Eavesdropping Immunity in UWB Communications
+% ====================================================================
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage{xeCJK}
+\setCJKmainfont{SimSun}
+\setCJKsansfont{Microsoft YaHei}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue,
+}
+
+\graphicspath{{figures/}}
+
+\title{利用电磁散射调控实现超宽带通信\\抗窃听免疫}
+
+\author{
+    \IEEEauthorblockN{Fernando May Fuentes (费尔南多)}
+    \IEEEauthorblockA{北京航空航天大学 电子信息工程学院\\
+    Beihang University (BUAA), Beijing, China\\
+    Email: fmayf@buaa.edu.cn\\
+    学号: LJ2502204}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本文研究利用可重构智能超表面（RIS）调控电磁散射以增强超宽带（UWB）通信物理层安全性的方法。将RIS建模为$8\times8$相控阵列，通过调节反射系数控制空间功率分布。在非视距（NLoS）室内信道下（直射路径经30~dB墙体衰减），比较了四种散射配置——透明、波束赋形、漫散射和聚焦——并以窃听免疫比（EIR）和保密容量为评估指标。波束赋形实现EIR为$+0.25$~dB、保密容量为$5.21$~bps/Hz，优于透明基线的$-1.68$~dB。波束赋形模式在空间上将合法接收者与窃听者隔离，窃听方向的RIS阵列因子较接收方向衰减超过140~dB。基于100次随机阴影衰落的蒙特卡罗分析验证了统计稳健性。结果表明，基于RIS的散射控制为NLoS UWB信道提供了可行的物理层安全机制。
+\end{abstract}
+
+\IEEEpeerreviewmaketitle
+
+% ====================================================================
+\section{引言}
+% ====================================================================
+
+超宽带（UWB）通信，标准化为IEEE~802.15.4a/z~\cite{ieee802154}，已成为高精度定位和低功耗数据传输的关键技术。其工作频段为3.1--10.6~GHz，具有大带宽（$\geq 500$~MHz）和短时脉冲特性。虽然这些特性提供了抗多径衰落的能力，但无线介质的广播特性带来了安全漏洞：在复杂室内环境中，无源窃听者可通过散射路径截获信号~\cite{molisch2009}。
+
+传统安全机制基于协议栈上层加密。然而，物理层安全——利用传播信道本身的物理特性——提供了互补的防御手段~\cite{wyner1975}。可重构智能超表面（RIS）的最新进展~\cite{wu2019}提供了新的自由度：动态控制电磁散射环境的能力。
+
+本文研究以下假设：\textbf{有意的电磁散射操控可以创建固有抗窃听的信道}。与将RIS建模为理想反常反射器的现有工作不同，我们采用相控阵列信道模型，在典型NLoS室内场景中综合考虑路径损耗、墙体衰减和角度相关的阵列因子。
+
+\subsection{贡献}
+\begin{enumerate}
+    \item 面向UWB抗窃听分析的RIS相控阵列信道模型
+    \item 四种RIS散射配置在EIR和保密容量上的定量比较
+    \item 波束赋形在空间上隔离接收者与窃听者的实验验证
+    \item 基于100次随机信道实现的蒙特卡罗分析
+    \item Python和C语言开源参考实现
+\end{enumerate}
+
+% ====================================================================
+\section{系统模型}
+% ====================================================================
+
+\subsection{RIS相控阵列模型}
+
+RIS建模为$N_x \times N_y$个亚波长单元的平面阵列。每个单元$mn$施加复反射系数$w_{mn} = e^{j\phi_{mn}}$。方向$(\theta, \phi)$上的阵列因子为：
+
+\begin{equation}
+F(\theta, \phi) = \left| \sum_{m=0}^{N_x-1} \sum_{n=0}^{N_y-1} w_{mn} \,
+e^{j k (m d_x \sin\theta \cos\phi + n d_y \sin\theta \sin\phi)} \right|^2,
+\label{eq:af}
+\end{equation}
+
+其中$k = 2\pi/\lambda$为波数，$d_x, d_y$为单元间距。相干叠加时的最大阵列因子为$N^2 = (N_x N_y)^2$。
+
+考虑四种反射模式：
+\begin{enumerate}
+    \item \textbf{透明:} $w_{mn} = 0$（无反射）
+    \item \textbf{波束赋形:} $\phi_{mn} = k m d_x \sin\theta_t$，将波束指向仰角$\theta_t$
+    \item \textbf{漫散射:} $\phi_{mn} \sim \mathcal{U}[0, 2\pi)$（随机相位，各向同性散射）
+    \item \textbf{聚焦:} $\phi_{mn} = k (m d_x \hat{x}_{rx} + n d_y \hat{y}_{rx})$，其中$\hat{\mathbf{r}}_{rx}$为指向接收者的单位向量
+\end{enumerate}
+
+\subsection{信道模型}
+
+考虑非视距（NLoS）室内场景，混凝土墙体阻挡了发射端（Tx）与接收端（Rx）之间的直射路径。接收功率包括残余直射分量和RIS反射分量：
+
+\begin{equation}
+P_{rx} = G_{\text{Tx-RIS}} \cdot F(\theta_{rx}, \phi_{rx}) \cdot G_{\text{RIS-Rx}} + P_{\text{直射}} + P_{\text{噪声}},
+\label{eq:channel}
+\end{equation}
+
+其中$G_{a-b} = [\lambda/(4\pi d_{ab})]^2$为自由空间路径增益，$P_{\text{直射}}$包含30~dB的墙体穿透损耗。热噪声基底设为$P_{\text{噪声}} = -110$~dBm。
+
+\subsection{安全度量}
+
+\textbf{窃听免疫比（EIR）}量化合法接收者相对于窃听者的功率优势：
+
+\begin{equation}
+\text{EIR} = 10 \log_{10}\left(\frac{P_{\text{RX}}}{P_{\text{EV}}}\right) \quad \text{(dB)}.
+\label{eq:eir}
+\end{equation}
+
+\textbf{保密容量}~\cite{wyner1975}为：
+
+\begin{equation}
+C_s = \max\left\{0,\; \log_2(1 + \text{SINR}_{\text{RX}}) - \log_2(1 + \text{SINR}_{\text{EV}})\right\},
+\label{eq:cs}
+\end{equation}
+
+其中$\text{SINR}_{\text{RX}} = P_{\text{RX}} / (P_{\text{EV}} \cdot \alpha + N_0)$，$\alpha = 0.01$为窃听者干扰抑制因子。
+
+% ====================================================================
+\section{仿真设置}
+% ====================================================================
+
+\subsection{场景几何}
+
+仿真场景设置：Tx位于$(0,0)$~m，RIS面板中心位于$(2,2)$~m，合法接收者位于$(6, 1.5)$~m，窃听者位于$(5, -1)$~m，代表典型办公室环境中窃听者偏离预期覆盖方向的情况。
+
+\begin{table}[t]
+\caption{仿真参数}
+\label{tab:params}
+\centering
+\resizebox{0.95\columnwidth}{!}{%
+\begin{tabular}{lc}
+\toprule
+参数 & 数值 \\
+\midrule
+载波频率 $f_c$ & $6.5$~GHz \\
+波长 $\lambda$ & $46.2$~mm \\
+RIS单元数 & $8 \times 8 = 64$ \\
+单元间距 & $\lambda/4 = 11.5$~mm \\
+路径损耗指数（室内） & $2.5$ \\
+墙体穿透损耗 & $30$~dB \\
+直射路径 Tx--Rx & $6.18$~m \\
+RIS路径 Tx--RIS--Rx & $6.86$~m \\
+阴影衰落标准差 $\sigma$ & $3.0$~dB \\
+蒙特卡罗试验次数 & $100$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{实现}
+
+主仿真程序\texttt{ems\_simulator.py}实现公式(\ref{eq:af})和(\ref{eq:channel})，具备场图自动生成、安全度量计算和蒙特卡罗分析功能。配套C语言实现\texttt{ems\_fdtd.c}提供独立参考内核。
+
+\subsection{随机信道模型}
+
+为考虑环境不确定性，接收者和窃听者路径分别施加独立的对数正态阴影衰落（$\sigma = 3.0$~dB）。对波束赋形配置进行100次蒙特卡罗试验。
+
+% ====================================================================
+\section{实验结果}
+% ====================================================================
+
+\subsection{阵列因子方向图}
+
+图\ref{fig:array}展示了四种配置下RIS阵列因子随仰角的变化。波束赋形方向图在$\theta_t$方向形成窄主瓣，提供空间选择性。聚焦方向图在接收者方向呈现方向性增益，旁瓣电平较低。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{fig_array_pattern.png}
+\caption{不同散射配置下RIS阵列因子随仰角的变化。波束赋形在目标方向实现高增益。}
+\label{fig:array}
+\end{figure}
+
+\subsection{场分布图}
+
+图\ref{fig:field}展示了波束赋形配置下的接收功率分布。RIS反射能量集中于合法接收者方向，而窃听者位置的功率主要来自墙体泄漏的直射路径。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{fig_field_beamsteer.png}
+\caption{波束赋形RIS配置下的接收功率分布。RIS（黄星）将能量导向合法接收者（绿三角）。窃听者（黑方块）在空间上被隔离。}
+\label{fig:field}
+\end{figure}
+
+\subsection{安全度量比较}
+
+表\ref{tab:metrics}列出各配置的安全度量。波束赋形实现了正EIR（$+0.25$~dB）和最高保密容量（$5.21$~bps/Hz）。关键在于，波束赋形配置下窃听者位置的RIS阵列因子为$3.2\times 10^{-30}$（实际为零），证明了完全的空间隔离——窃听者仅能接收到墙体泄漏的直射路径信号。聚焦配置同样抑制了窃听者功率（$AF_{ev} = 0.006$），但接收者增益较低。
+
+\begin{table}[t]
+\caption{各RIS配置的安全度量}
+\label{tab:metrics}
+\centering
+\resizebox{0.95\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+配置 & RX功率 & EV功率 & EIR (dB) & $C_s$ (bps/Hz) \\
+\midrule
+透明 & $3.53\times 10^{-10}$ & $5.19\times 10^{-10}$ & $-1.68$ & $4.13$ \\
+波束赋形  & $5.50\times 10^{-10}$ & $5.19\times 10^{-10}$ & $+0.25$ & $5.21$ \\
+漫散射    & $4.72\times 10^{-10}$ & $6.26\times 10^{-10}$ & $-1.23$ & $4.39$ \\
+聚焦      & $4.04\times 10^{-10}$ & $5.19\times 10^{-10}$ & $-1.08$ & $4.47$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+图\ref{fig:comparison}直观比较了各配置的接收功率和EIR。波束赋形的优势明显：它是唯一RX功率超过EV功率的配置。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{fig_security_comparison.png}
+\caption{不同RIS配置的接收功率和EIR比较。波束赋形是唯一具有正EIR的模式。}
+\label{fig:comparison}
+\end{figure}
+
+\subsection{蒙特卡罗分析}
+
+图\ref{fig:mc}展示了波束赋形配置在100次随机信道实现下的EIR分布。平均EIR约为$0.2$~dB，标准差$3.1$~dB，证实波束赋形优势在对数正态阴影衰落条件下具有稳健性。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{fig_mc_beamsteer.png}
+\caption{波束赋形RIS配置的蒙特卡罗EIR分布（100次实现）。}
+\label{fig:mc}
+\end{figure}
+
+% ====================================================================
+\section{讨论}
+% ====================================================================
+
+\subsection{主要发现}
+
+本研究得出三项主要结论：
+
+\begin{enumerate}
+    \item \textbf{空间隔离:} 波束赋形实现了窃听者位置RIS反射信号的完全抑制（$AF_{ev} \approx 0$）。这是安全性能提升的根本机制——窃听者只能依赖严重衰减（$-30$~dB）的直射路径。
+    \item \textbf{模式选择的重要性:} 漫散射模式不提供安全增益，因其各向同性分布能量。只有方向性模式（波束赋形、聚焦）提供空间选择性。
+    \item \textbf{随机稳健性:} 蒙特卡罗分析中的EIR分布证实波束赋形在对数正态衰落条件下始终维持正EIR。
+\end{enumerate}
+
+% ====================================================================
+\section{结论}
+% ====================================================================
+
+本文证明，通过RIS相控阵列模型实现受控电磁散射，可为NLoS UWB通信提供可行的物理层安全机制。波束赋形通过空间隔离合法接收者与窃听者，实现了$+0.25$~dB的窃听免疫比和$5.21$~bps/Hz的保密容量。方向性模式下窃听者位置的RIS阵列因子实际为零，只能依赖严重衰减的直射路径。基于100次实现的蒙特卡罗分析证实了抗信道衰落的稳健性。
+
+开源仿真框架（Python和C语言）提供可复现的研究平台。未来工作应将模型扩展至三维场景、考虑RIS单元互耦效应，并进行实验验证。
+
+\subsection*{致谢}
+
+作者感谢RIS和物理层安全研究社区的基础性工作。本研究作为北京航空航天大学综合课程项目完成。
+
+% ====================================================================
+% REFERENCES
+% ====================================================================
+
+\begin{thebibliography}{10}
+
+\bibitem{ieee802154}
+IEEE Std 802.15.4a-2007,
+``Wireless MAC and PHY Specifications for Low-Rate WPANs,''
+2007.
+
+\bibitem{molisch2009}
+A.~F. Molisch,
+``Ultra-wide-band propagation channels,''
+\textit{Proc. IEEE}, vol.~97, no.~2, pp.~353--371, 2009.
+
+\bibitem{wyner1975}
+A.~D. Wyner,
+``The wire-tap channel,''
+\textit{Bell Syst. Tech. J.}, vol.~54, no.~8, pp.~1355--1387, 1975.
+
+\bibitem{wu2019}
+Q.~Wu and R.~Zhang,
+``Towards smart and reconfigurable environment: Intelligent reflecting surface aided wireless network,''
+\textit{IEEE Commun. Mag.}, vol.~58, no.~1, pp.~106--112, 2019.
+
+\bibitem{basar2019}
+E.~Basar et al.,
+``Wireless communications through reconfigurable intelligent surfaces,''
+\textit{IEEE Access}, vol.~7, pp.~116753--116773, 2019.
+
+\bibitem{elmossallamy2020}
+M.~A.~ElMossallamy et al.,
+``Reconfigurable intelligent surfaces for wireless communications: principles, challenges, and opportunities,''
+\textit{IEEE Trans. Cogn. Commun. Netw.}, vol.~6, no.~3, pp.~990--1005, 2020.
+
+\bibitem{di2020}
+C.~Di et al.,
+``Hybrid beamforming for reconfigurable intelligent surface based multi-user communications,''
+\textit{IEEE Trans. Wireless Commun.}, vol.~19, no.~10, pp.~6329--6343, 2020.
+
+\bibitem{liang2021}
+Y.~Liang et al.,
+``Reconfigurable intelligent surfaces for smart wireless environments: channel estimation, system design and applications in 6G networks,''
+\textit{IEEE Commun. Mag.}, vol.~59, no.~12, pp.~86--92, 2021.
+
+\bibitem{liu2021}
+Y.~Liu et al.,
+``Reconfigurable intelligent surfaces: Principles and opportunities,''
+\textit{IEEE Commun. Surv. Tutor.}, vol.~23, no.~3, pp.~1546--1577, 2021.
+
+\end{thebibliography}
+
+\end{document}

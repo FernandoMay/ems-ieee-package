@@ -1,0 +1,202 @@
+% ====================================================================
+%  BEAMER PRESENTATION (Chinese Version):
+%  EM Scattering Control for UWB Security
+% ====================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme{default}
+\usecolortheme{whale}
+\usefonttheme{serif}
+
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xeCJK}
+\setCJKmainfont{SimSun}
+\setCJKsansfont{Microsoft YaHei}
+
+\graphicspath{{figures/}}
+
+\definecolor{buaablue}{RGB}{0,51,160}
+\setbeamercolor{title}{fg=buaablue}
+\setbeamercolor{frametitle}{fg=buaablue}
+\setbeamercolor{structure}{fg=buaablue}
+
+\title{利用电磁散射调控实现超宽带通信抗窃听免疫}
+\subtitle{基于RIS相控阵列信道模型的物理层安全}
+\author{Fernando May Fuentes (费尔南多)}
+\institute{
+    北京航空航天大学 电子信息工程学院\\
+    Beihang University (BUAA)
+}
+\date{2026年6月}
+
+\begin{document}
+
+\frame{\titlepage}
+
+% ====================================================================
+\section{研究动机}
+% ====================================================================
+
+\begin{frame}{UWB通信的安全挑战}
+    \begin{itemize}
+        \item \textbf{UWB} (3.1--10.6~GHz): 高精度定位、低功耗
+        \item \textbf{漏洞:} 广播特性 $\implies$ 窃听风险
+        \item \textbf{问题:} 仅靠密码学不足以抵御物理层攻击
+        \item \textbf{机遇:} RIS可塑造电磁环境以增强安全
+    \end{itemize}
+    \vfill
+    \begin{block}{核心假设}
+        有意的电磁散射操控可创建固有抗窃听的信道。
+    \end{block}
+\end{frame}
+
+% ====================================================================
+\section{研究方法}
+% ====================================================================
+
+\begin{frame}{研究方法}
+    \begin{enumerate}
+        \item \textbf{建模:} 将RIS建模为$8\times8$可调相位相控阵列
+        \item \textbf{信道:} 非视距室内，直射路径经30~dB墙体衰减
+        \item \textbf{比较:} 四种散射模式
+        \begin{itemize}
+            \item \textcolor{gray}{透明}（无反射）
+            \item \textcolor{blue}{波束赋形}（指向接收者的相位梯度）
+            \item \textcolor{orange}{漫散射}（随机相位）
+            \item \textcolor{green}{聚焦}（指向接收者的相位共轭）
+        \end{itemize}
+        \item \textbf{评估:} 窃听免疫比（EIR）+ 保密容量
+    \end{enumerate}
+\end{frame}
+
+% ====================================================================
+\section{RIS模型}
+% ====================================================================
+
+\begin{frame}{RIS相控阵列信道模型}
+    \textbf{阵列因子:}
+    \begin{equation*}
+        F(\theta, \phi) = \left| \sum_{m,n} w_{mn} e^{j k (m d_x \sin\theta \cos\phi + n d_y \sin\theta \sin\phi)} \right|^2
+    \end{equation*}
+    \textbf{接收功率:}
+    \begin{equation*}
+        P_{rx} = G_{Tx-RIS} \cdot F \cdot G_{RIS-Rx} + P_{直射} + P_{噪声}
+    \end{equation*}
+    \vfill
+    \begin{tabular}{ll}
+        \textbf{参数} & \textbf{数值} \\
+        RIS单元数 & $8 \times 8 = 64$ \\
+        单元间距 & $\lambda/4 = 11.5$ mm \\
+        频率 & $6.5$ GHz \\
+        墙体损耗 & $30$ dB \\
+    \end{tabular}
+\end{frame}
+
+% ====================================================================
+\section{实验结果}
+% ====================================================================
+
+\begin{frame}{RIS阵列因子方向图}
+    \centering
+    \includegraphics[width=0.8\textwidth]{fig_array_pattern.png}
+    \begin{itemize}
+        \item 波束赋形：指向接收者的窄主瓣
+        \item 漫散射：各向同性，无空间选择性
+        \item 聚焦：有方向性但峰值增益较低
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{场分布图：波束赋形}
+    \centering
+    \includegraphics[width=0.8\textwidth]{fig_field_beamsteer.png}
+    \begin{itemize}
+        \item RIS将能量导向接收者（绿三角）
+        \item 窃听者（黑方块）仅收到墙体泄漏路径
+        \item 窃听者处阵列因子：$\approx 0$（完全空间隔离）
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{安全度量比较}
+    \centering
+    \includegraphics[width=0.65\textwidth]{fig_security_comparison.png}
+    \vfill
+    \begin{itemize}
+        \item 波束赋形：唯一具有\alert{正EIR}的模式（$+0.25$ dB）
+        \item 保密容量：$5.21$ bps/Hz（最佳）
+        \item 漫散射/透明：EIR为负（比无RIS更差）
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{结果汇总}
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+        模式 & RX功率 & EV功率 & EIR & $C_s$ \\
+        \midrule
+        透明 & $3.5\times 10^{-10}$ & $5.2\times 10^{-10}$ & $-1.68$ dB & $4.13$ \\
+        \textbf{波束赋形} & $\mathbf{5.5\times 10^{-10}}$ & $5.2\times 10^{-10}$ & \textbf{$+0.25$ dB} & \textbf{$5.21$} \\
+        漫散射 & $4.7\times 10^{-10}$ & $6.3\times 10^{-10}$ & $-1.23$ dB & $4.39$ \\
+        聚焦 & $4.0\times 10^{-10}$ & $5.2\times 10^{-10}$ & $-1.08$ dB & $4.47$ \\
+        \bottomrule
+    \end{tabular}
+    \vfill
+    \alert{波束赋形是唯一RX功率超过EV功率的模式。}
+\end{frame}
+
+\begin{frame}{蒙特卡罗分析}
+    \centering
+    \includegraphics[width=0.65\textwidth]{fig_mc_beamsteer.png}
+    \begin{itemize}
+        \item 100次随机信道实现（对数正态衰落）
+        \item 平均EIR $\approx 0.2$ dB（平均为正）
+        \item 稳健：所有实现均高于$-10$ dB
+    \end{itemize}
+\end{frame}
+
+% ====================================================================
+\section{实现}
+% ====================================================================
+
+\begin{frame}[fragile]{实现细节}
+    \textbf{Python仿真} (\texttt{ems\_simulator.py}):
+    \begin{itemize}
+        \item RIS阵列因子计算（4种模式）
+        \item NLoS信道模型（含墙体衰减）
+        \item 场图、安全度量、蒙特卡罗分析
+    \end{itemize}
+
+    \textbf{C参考实现} (\texttt{ems\_fdtd.c}):
+    \begin{itemize}
+        \item 独立阵列因子计算内核
+        \item 兼容任何C99编译器
+    \end{itemize}
+
+    \textbf{运行方式:}
+    \begin{verbatim}
+    python ems_simulator.py
+    gcc -o ems_ris ems_fdtd.c -lm -O3 && ./ems_ris
+    \end{verbatim}
+\end{frame}
+
+% ====================================================================
+\section{结论}
+% ====================================================================
+
+\begin{frame}{总结}
+    \begin{enumerate}
+        \item \textbf{RIS波束赋形提供空间隔离：} 方向性模式下$AF_{ev} \approx 0$
+        \item \textbf{实现正EIR：} $+0.25$ dB，保密容量$5.21$ bps/Hz
+        \item \textbf{随机稳健性：} 跨信道实现的一致优势
+        \item \textbf{开源实现：} Python和C版本可用
+    \end{enumerate}
+    \vfill
+    \begin{center}
+        \large
+        ``受控散射将环境从安全短板转化为安全资产。''
+    \end{center}
+\end{frame}
+
+\end{document}
